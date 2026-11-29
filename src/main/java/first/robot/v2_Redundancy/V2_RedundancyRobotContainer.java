@@ -68,7 +68,6 @@ public class V2_RedundancyRobotContainer implements RobotContainer {
         default:
           break;
       }
-
     }
 
     if (drive == null) {
@@ -85,7 +84,6 @@ public class V2_RedundancyRobotContainer implements RobotContainer {
     }
 
     configureButtonBindings();
-
   }
 
   private void configureButtonBindings() {
