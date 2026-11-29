@@ -15,9 +15,12 @@ import first.robot.v3_Horse.subsystems.rollerfloor.V3_HorseRollerFloorConstants;
 import first.robot.v3_Horse.subsystems.rollerfloor.V3_HorseRollerFloorConstants.RollerFloorState;
 import first.robot.v3_Horse.subsystems.shooter.V3_HorseShooter;
 import first.robot.v3_Horse.subsystems.shooter.V3_HorseShooterConstants.ShooterGoal;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import org.wpilib.command3.Command;
+import org.wpilib.command3.Coroutine;
+import org.wpilib.command3.StateMachine;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
@@ -138,5 +141,54 @@ public class V3_HorseCompositeCommands {
                     intake.squishIntake())
                 .withAutomaticName())
         .named("Run Fixed Shot: " + fixedShot.toString());
+  }
+
+  // State machine API shenanigans
+
+  public static Command scoreOrFeedStateMachine(
+      V3_HorseRollerFloor rollerFloor, V3_HorseShooter shooter, V3_HorseIntake intake) {
+    Command spinUp =
+        Command.sequence(
+                rollerFloor.setState(RollerFloorState.SPIN_UP),
+                Command.noRequirements(Coroutine::park).named("Hold"))
+            .named("Spin Up");
+
+    Command shoot =
+        Command.parallel(
+                Command.sequence(
+                        rollerFloor.setState(RollerFloorState.RUN),
+                        Command.noRequirements(Coroutine::park).named("Hold"))
+                    .withAutomaticName(),
+                intake.squishIntake())
+            .named("Shoot");
+
+    StateMachine machine = new StateMachine("Score Or Feed Machine");
+
+    StateMachine.State spinUpState = machine.addState(spinUp);
+    StateMachine.State shootState = machine.addState(shoot);
+    machine.setInitialState(spinUpState);
+
+    BooleanSupplier ready = () -> shooter.atGoal() && isAimedForShot();
+    BooleanSupplier scoring = V3_HorseRobotState::isInAllianceZone;
+
+    BooleanSupplier knockedOff =
+        () ->
+            Math.abs(
+                    V3_HorseRobotState.getHeading()
+                        .minus(V3_HorseRobotState.getAimAngle())
+                        .getDegrees())
+                > 10;
+
+    spinUpState.switchTo(shootState).when(ready);
+    shootState
+        .switchTo(spinUpState)
+        .when(() -> scoring.getAsBoolean() && knockedOff.getAsBoolean());
+
+    return Command.parallel(
+            machine,
+            shooter.setGoal(
+                () ->
+                    (V3_HorseRobotState.isInAllianceZone() ? ShooterGoal.SCORE : ShooterGoal.FEED)))
+        .named("Score Or Feed (State Machine)");
   }
 }

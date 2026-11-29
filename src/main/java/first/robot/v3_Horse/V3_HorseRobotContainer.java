@@ -386,7 +386,7 @@ public class V3_HorseRobotContainer implements RobotContainer {
 
     driver
         .rightBumper()
-        .whileTrue(V3_HorseCompositeCommands.scoreOrFeedCommand(rollerFloor, shooter, intake))
+        .whileTrue(V3_HorseCompositeCommands.scoreOrFeedStateMachine(rollerFloor, shooter, intake))
         .onFalse(stopShooter());
 
     driver
