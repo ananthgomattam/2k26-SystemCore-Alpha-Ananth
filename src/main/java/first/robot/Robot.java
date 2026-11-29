@@ -10,6 +10,7 @@ import edu.wpi.team190.gompeilib.robot.RobotContainer;
 import edu.wpi.team190.gompeilib.robot.subsystems.VirtualSubsystem;
 import first.robot.util.Elastic;
 import first.robot.util.HubActivePeriod;
+import first.robot.v2_Redundancy.V2_RedundancyRobotContainer;
 import first.robot.v3_Horse.V3_HorseRobotContainer;
 import org.littletonrobotics.junction.LogFileUtil;
 import org.littletonrobotics.junction.LoggedRobot;
@@ -59,6 +60,9 @@ public class Robot extends LoggedRobot {
     switch (RobotConfig.ROBOT) {
       case V3_Horse, V3_Horse_SIM:
         robotContainer = new V3_HorseRobotContainer();
+        break;
+      case V2_Redundancy, V2_Redundancy_SIM:
+        robotContainer = new V2_RedundancyRobotContainer();
         break;
       default:
         robotContainer = new RobotContainer() {};

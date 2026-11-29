@@ -9,10 +9,10 @@ public final class Constants {
 
   public static RobotMode getMode() {
     switch (RobotConfig.ROBOT) {
-      case V3_Horse:
+      case V3_Horse, V2_Redundancy:
         return RobotBase.isReal() ? RobotMode.REAL : RobotMode.REPLAY;
 
-      case V3_Horse_SIM:
+      case V3_Horse_SIM, V2_Redundancy_SIM:
         return RobotMode.SIM;
 
       default:

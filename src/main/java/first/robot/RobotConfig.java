@@ -5,7 +5,9 @@ public final class RobotConfig {
 
   public enum RobotType {
     V3_Horse,
-    V3_Horse_SIM;
+    V3_Horse_SIM,
+    V2_Redundancy,
+    V2_Redundancy_SIM;
 
     RobotType() {}
   }
