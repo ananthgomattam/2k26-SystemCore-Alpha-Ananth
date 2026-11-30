@@ -19,7 +19,7 @@ import first.robot.RobotConfig;
 import first.robot.util.AllianceFlipUtil;
 import first.robot.v2_Redundancy.subsystems.elevator.V2_RedundancyElevator;
 import first.robot.v2_Redundancy.subsystems.elevator.V2_RedundancyElevatorConstants;
-import first.robot.v2_Redundancy.subsystems.elevator.V2_RedundancyElevatorConstants.ElevatorPosition;
+import first.robot.v2_Redundancy.subsystems.elevator.V2_RedundancyElevatorConstants.ElevatorState;
 import org.wpilib.command3.button.CommandNiDsXboxController;
 import org.wpilib.math.geometry.Rotation2d;
 
@@ -113,9 +113,9 @@ public class V2_RedundancyRobotContainer implements RobotContainer {
             .withDriverPerspective(() -> AllianceFlipUtil.apply(Rotation2d.ZERO))
             .named("Drive: Joystick Drive"));
 
-    driver.a().onTrue(elevator.goTo(ElevatorPosition.L4));
-    driver.b().onTrue(elevator.goTo(ElevatorPosition.STOW));
-    driver.x().onTrue(elevator.goTo(ElevatorPosition.L2));
+    driver.a().onTrue(elevator.goTo(ElevatorState.L4));
+    driver.b().onTrue(elevator.goTo(ElevatorState.STOW));
+    driver.x().onTrue(elevator.goTo(ElevatorState.L2));
     driver.y().onTrue(elevator.home());
   }
 

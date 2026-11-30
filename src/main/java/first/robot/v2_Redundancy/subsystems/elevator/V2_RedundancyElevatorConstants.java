@@ -13,6 +13,7 @@ import static org.wpilib.units.Units.VoltsPerMeterPerSecond;
 
 import edu.wpi.team190.gompeilib.characterization.CharacterizationConfig;
 import edu.wpi.team190.gompeilib.control.Gains;
+import edu.wpi.team190.gompeilib.control.Setpoint;
 import edu.wpi.team190.gompeilib.control.constraints.LinearConstraints;
 import edu.wpi.team190.gompeilib.io.base.CANBusId;
 import edu.wpi.team190.gompeilib.io.motor.config.CurrentLimits;
@@ -26,6 +27,7 @@ import edu.wpi.team190.gompeilib.io.physics.PlantCharacterization;
 import edu.wpi.team190.gompeilib.robot.common.homing.CurrentHoming;
 import edu.wpi.team190.gompeilib.robot.mechanisms.extension.ExtensionConstants;
 import edu.wpi.team190.gompeilib.robot.mechanisms.extension.ExtensionConstants.ExtensionParameters;
+import java.util.Map;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.units.DistanceUnit;
@@ -42,6 +44,8 @@ public class V2_RedundancyElevatorConstants {
   public static final double MIN_EXTENSION;
 
   public static final CurrentHoming.Config<DistanceUnit> ELEVATOR_HOMING;
+
+  public static final Map<ElevatorState, Setpoint<DistanceUnit>> ELEVATOR_POSITIONS;
 
   static {
     DRUM_RADIUS = Inches.of(2.256 / 2.0);
@@ -126,27 +130,52 @@ public class V2_RedundancyElevatorConstants {
             Amps.of(-40.0),
             Amps.of(5.0),
             Meters.of(MIN_EXTENSION));
+
+    ELEVATOR_POSITIONS =
+        Map.ofEntries(
+            Map.entry(ElevatorState.STOW, height(Meters.of(0.0))),
+            Map.entry(ElevatorState.CORAL_INTAKE, height(Meters.of(0.0))),
+            Map.entry(ElevatorState.L1, height(Meters.of(0.11295250319916351))),
+            Map.entry(ElevatorState.L2, height(Meters.of(0.37296301250898894))),
+            Map.entry(ElevatorState.L3, height(Meters.of(0.7606347556550676).plus(Inches.of(1)))),
+            Map.entry(ElevatorState.L4, height(Meters.of(1.3864590139769697).plus(Inches.of(0.5)))),
+            Map.entry(
+                ElevatorState.L4_PLUS, height(Meters.of(1.3864590139769697).plus(Inches.of(2)))),
+            Map.entry(
+                ElevatorState.ALGAE_FLOOR_INTAKE,
+                height(Meters.of(0.2161583093038944).plus(Inches.of(1)))),
+            Map.entry(
+                ElevatorState.ALGAE_INTAKE_BOTTOM, height(Meters.of(0.79).minus(Inches.of(8)))),
+            Map.entry(ElevatorState.ALGAE_INTAKE_TOP, height(Meters.of(1.17).minus(Inches.of(8)))),
+            Map.entry(ElevatorState.ALGAE_MID, height(Meters.of(0.7073684509805078))),
+            Map.entry(
+                ElevatorState.ALGAE_SCORE,
+                height(Meters.of(1.3864590139769697).plus(Inches.of(0.5)))),
+            Map.entry(ElevatorState.POST_PROCESSOR, height(Meters.of(0.5))));
   }
 
-  public enum ElevatorPosition {
-    STOW(Meters.of(0.0)),
-    CORAL_INTAKE(Meters.of(0.0)),
-    L1(Meters.of(0.11295250319916351)),
-    L2(Meters.of(0.37296301250898894)),
-    L3(Meters.of(0.7606347556550676).plus(Inches.of(1))),
-    L4(Meters.of(1.3864590139769697).plus(Inches.of(0.5))),
-    L4_PLUS(Meters.of(1.3864590139769697).plus(Inches.of(2))),
-    ALGAE_FLOOR_INTAKE(Meters.of(0.2161583093038944).plus(Inches.of(1))),
-    ALGAE_INTAKE_BOTTOM(Meters.of(0.79).minus(Inches.of(8))),
-    ALGAE_INTAKE_TOP(Meters.of(1.17).minus(Inches.of(8))),
-    ALGAE_MID(Meters.of(0.7073684509805078)),
-    ALGAE_SCORE(Meters.of(1.3864590139769697).plus(Inches.of(0.5))),
-    POST_PROCESSOR(Meters.of(0.5));
+  private static Setpoint<DistanceUnit> height(Distance height) {
+    return new Setpoint<>(
+        height,
+        ELEVATOR_CONSTANTS.heightOffsetStep,
+        Meters.of(MIN_EXTENSION),
+        Meters.of(MAX_EXTENSION));
+  }
 
-    public final Distance height;
-
-    ElevatorPosition(Distance height) {
-      this.height = height;
-    }
+  public enum ElevatorState {
+    STOW,
+    CORAL_INTAKE,
+    L1,
+    L2,
+    L3,
+    L4,
+    L4_PLUS,
+    ALGAE_FLOOR_INTAKE,
+    ALGAE_INTAKE_BOTTOM,
+    ALGAE_INTAKE_TOP,
+    ALGAE_MID,
+    ALGAE_SCORE,
+    POST_PROCESSOR,
+    HOMING
   }
 }
