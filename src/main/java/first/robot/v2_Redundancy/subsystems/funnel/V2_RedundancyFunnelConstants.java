@@ -14,6 +14,8 @@ import edu.wpi.team190.gompeilib.control.Gains;
 import edu.wpi.team190.gompeilib.control.Setpoint;
 import edu.wpi.team190.gompeilib.control.constraints.AngularPositionConstraints;
 import edu.wpi.team190.gompeilib.io.base.CANBusId;
+import edu.wpi.team190.gompeilib.io.encoder.config.AbsoluteEncoderConfig;
+import edu.wpi.team190.gompeilib.io.encoder.config.SensorDirection;
 import edu.wpi.team190.gompeilib.io.motor.config.CurrentLimits;
 import edu.wpi.team190.gompeilib.io.motor.config.GainSlot;
 import edu.wpi.team190.gompeilib.io.motor.config.MotorConfig;
@@ -37,6 +39,8 @@ public class V2_RedundancyFunnelConstants {
 
   public static final ArmConstants CLAP_DADDY_CONSTANTS;
   public static final GenericRollerConstants ROLLER_CONSTANTS;
+
+public static final AbsoluteEncoderConfig CLAP_DADDY_ENCODER;
 
   public static final Map<ClapDaddyState, Setpoint<AngleUnit>> CLAP_DADDY_ANGLES;
   public static final Map<FunnelRollerState, Setpoint<VoltageUnit>> ROLLER_STATES;
@@ -119,6 +123,14 @@ public class V2_RedundancyFunnelConstants {
                     .build())
             .withVoltageOffsetStep(Volts.of(1))
             .build();
+
+    CLAP_DADDY_ENCODER =
+    AbsoluteEncoderConfig.builder()
+        .withCanId(40)
+        .withBus(CANBusId.port(CANPort.CAN_S0))
+        .withDirection(SensorDirection.CLOCKWISE_POSITIVE)
+        .withMagnetOffset(Degrees.of(90))
+        .build();
 
     CLAP_DADDY_ANGLES =
         Map.of(
