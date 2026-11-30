@@ -123,7 +123,7 @@ public class V2_RedundancyElevatorConstants {
     ELEVATOR_HOMING =
         new CurrentHoming.Config<>(
             CurrentHoming.Output.volts(Volts.of(-1.0)),
-            Amps.of(-20.0),
+            Amps.of(-40.0),
             Amps.of(5.0),
             Meters.of(MIN_EXTENSION));
   }
