@@ -18,6 +18,7 @@ import edu.wpi.team190.gompeilib.io.motor.inputs.MotorTelemetry;
 import edu.wpi.team190.gompeilib.io.motor.inputs.RotorPolarity;
 import edu.wpi.team190.gompeilib.io.motor.interfaces.MotorIO;
 import edu.wpi.team190.gompeilib.io.motor.interfaces.MotorIOFactory;
+import edu.wpi.team190.gompeilib.io.motor.outputs.AxisRequest;
 import edu.wpi.team190.gompeilib.io.motor.outputs.Differential;
 import edu.wpi.team190.gompeilib.io.motor.outputs.FollowerRequest;
 import edu.wpi.team190.gompeilib.io.motor.outputs.MotorRequest;
@@ -80,6 +81,7 @@ public class MotorIOSim implements MotorIO {
   private MotorControlMode mode = MotorControlMode.NEUTRAL;
   private boolean foc = false;
   private boolean resetLoop = true;
+  private boolean ignoreSoftLimits = false;
 
   private double positionOffsetRotations = 0.0;
   private double integral = 0.0;
@@ -162,6 +164,7 @@ public class MotorIOSim implements MotorIO {
     Command next = translate(request);
     boolean sameLoop = next.sameLoopAs(command) && next.slot() == command.slot();
     resetLoop |= !sameLoop;
+    ignoreSoftLimits = request instanceof AxisRequest axis && axis.options().ignoreSoftwareLimits();
     command = next;
   }
 
@@ -191,7 +194,8 @@ public class MotorIOSim implements MotorIO {
     double battery = RobotController.getBatteryVoltage();
     boolean enabled = RobotState.isEnabled();
 
-    // Step faster than the robot loop, so gains tuned on hardware, where the motor controller
+    // Step faster than the robot loop, so gains tuned on hardware, where the motor
+    // controller
     // closes the loop onboard, stay stable in simulation.
     int substeps = Math.max(1, (int) Math.round(dt / CONTROL_PERIOD_SECONDS));
     double substepDt = dt / substeps;
@@ -231,6 +235,9 @@ public class MotorIOSim implements MotorIO {
   }
 
   private void applySoftLimits() {
+    if (ignoreSoftLimits) {
+      return;
+    }
     double position = positionRotations();
     boolean pastForward =
         config.softLimits.forward().map(limit -> position >= limit.in(Rotations)).orElse(false);
@@ -260,7 +267,8 @@ public class MotorIOSim implements MotorIO {
       setpointPosition = position;
       setpointVelocity = velocityRps();
     }
-    // With continuous wrap, aim for the copy of the target nearest the current position.
+    // With continuous wrap, aim for the copy of the target nearest the current
+    // position.
     double target =
         config.continuousWrap
             ? position + Math.IEEEremainder(command.target() - position, 1.0)
@@ -310,7 +318,8 @@ public class MotorIOSim implements MotorIO {
         velocityTarget = setpointVelocity;
       }
     }
-    // Both profiles come to rest exactly at the goal, so reaching it means the slope is zero.
+    // Both profiles come to rest exactly at the goal, so reaching it means the
+    // slope is zero.
     profileAtTarget = profileRunning && Math.abs(setpointPosition - target) < EPSILON;
 
     reference = setpointPosition;
@@ -416,7 +425,8 @@ public class MotorIOSim implements MotorIO {
     }
     Current supply = currentLimits.supplyCurrentLimit();
     if (supply != null) {
-      // Driving power I·V, per motor, can't exceed the supply limit times the battery voltage
+      // Driving power I·V, per motor, can't exceed the supply limit times the battery
+      // voltage
       double maxPower = supply.in(Amps) * battery * resistance;
       if ((volts - backEmf) * volts > maxPower) {
         volts = (backEmf + Math.signum(volts) * Math.sqrt(backEmf * backEmf + 4 * maxPower)) / 2;
