@@ -18,13 +18,12 @@ public class V2_RedundancyElevator implements Mechanism {
   private ElevatorPosition goal = ElevatorPosition.STOW;
 
   public V2_RedundancyElevator(MotorIOFactory ioFactory) {
-    elevator =
-        new HomingExtension(
-            ioFactory,
-            this,
-            "Elevator",
-            V2_RedundancyElevatorConstants.ELEVATOR_CONSTANTS,
-            V2_RedundancyElevatorConstants.ELEVATOR_HOMING);
+    elevator = new HomingExtension(
+        ioFactory,
+        this,
+        "Elevator",
+        V2_RedundancyElevatorConstants.ELEVATOR_CONSTANTS,
+        V2_RedundancyElevatorConstants.ELEVATOR_HOMING);
 
     Scheduler.getDefault().addPeriodic(this::periodic);
   }
@@ -36,13 +35,13 @@ public class V2_RedundancyElevator implements Mechanism {
 
   public Command goTo(ElevatorPosition position) {
     return this.run(
-            coroutine -> {
-              goal = position;
-              elevator.setPositionGainSlot(
-                  position == ElevatorPosition.STOW ? GainSlot.ONE : GainSlot.ZERO);
-              elevator.setPositionGoal(position.height);
-              coroutine.waitUntil(() -> elevator.atPositionGoal());
-            })
+        coroutine -> {
+          goal = position;
+          elevator.setPositionGainSlot(
+              position == ElevatorPosition.STOW ? GainSlot.ONE : GainSlot.ZERO);
+          elevator.setPositionGoal(position.height);
+          coroutine.waitUntil(() -> elevator.atPositionGoal());
+        })
         .named("Elevator: Go To " + position);
   }
 
@@ -56,10 +55,10 @@ public class V2_RedundancyElevator implements Mechanism {
 
   public Command home() {
     return this.run(
-            coroutine -> {
-              coroutine.await(goTo(ElevatorPosition.STOW));
-              coroutine.await(elevator.home());
-            })
+        coroutine -> {
+          coroutine.await(goTo(ElevatorPosition.STOW));
+          coroutine.await(elevator.home());
+        })
         .named("Elevator: Home");
   }
 }
