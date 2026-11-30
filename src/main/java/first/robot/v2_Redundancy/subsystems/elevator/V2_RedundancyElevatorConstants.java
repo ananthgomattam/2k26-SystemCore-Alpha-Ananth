@@ -45,7 +45,7 @@ public class V2_RedundancyElevatorConstants {
 
   public static final CurrentHoming.Config<DistanceUnit> ELEVATOR_HOMING;
 
-  public static final Map<ElevatorState, Setpoint<DistanceUnit>> ELEVATOR_POSITIONS;
+  public static final Map<ElevatorState, Setpoint<DistanceUnit>> ELEVATOR_STATES;
 
   static {
     DRUM_RADIUS = Inches.of(2.256 / 2.0);
@@ -131,7 +131,7 @@ public class V2_RedundancyElevatorConstants {
             Amps.of(5.0),
             Meters.of(MIN_EXTENSION));
 
-    ELEVATOR_POSITIONS =
+    ELEVATOR_STATES =
         Map.ofEntries(
             Map.entry(ElevatorState.STOW, height(Meters.of(0.0))),
             Map.entry(ElevatorState.CORAL_INTAKE, height(Meters.of(0.0))),
@@ -176,6 +176,6 @@ public class V2_RedundancyElevatorConstants {
     ALGAE_MID,
     ALGAE_SCORE,
     POST_PROCESSOR,
-    HOMING
+    ZERO
   }
 }

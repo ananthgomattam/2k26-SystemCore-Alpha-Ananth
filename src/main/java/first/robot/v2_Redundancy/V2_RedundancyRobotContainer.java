@@ -113,10 +113,10 @@ public class V2_RedundancyRobotContainer implements RobotContainer {
             .withDriverPerspective(() -> AllianceFlipUtil.apply(Rotation2d.ZERO))
             .named("Drive: Joystick Drive"));
 
-    driver.a().onTrue(elevator.goTo(ElevatorState.L4));
-    driver.b().onTrue(elevator.goTo(ElevatorState.STOW));
-    driver.x().onTrue(elevator.goTo(ElevatorState.L2));
-    driver.y().onTrue(elevator.home());
+    driver.a().onTrue(elevator.setElevatorState(ElevatorState.L4));
+    driver.b().onTrue(elevator.setElevatorState(ElevatorState.STOW));
+    driver.x().onTrue(elevator.setElevatorState(ElevatorState.L2));
+    driver.y().onTrue(elevator.zeroElevator());
   }
 
   @Override

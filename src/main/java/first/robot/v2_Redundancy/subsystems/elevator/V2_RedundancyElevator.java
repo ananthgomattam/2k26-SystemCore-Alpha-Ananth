@@ -16,7 +16,8 @@ import org.wpilib.units.measure.Distance;
 public class V2_RedundancyElevator implements Mechanism {
 
   private final HomingExtension elevator;
-  @Getter private ElevatorState state = ElevatorState.STOW;
+  @Getter private ElevatorState elevatorState = ElevatorState.STOW;
+  private ElevatorState appliedState = ElevatorState.STOW;
 
   public V2_RedundancyElevator(MotorIOFactory ioFactory) {
     elevator =
@@ -31,44 +32,50 @@ public class V2_RedundancyElevator implements Mechanism {
   }
 
   public void periodic() {
-    if (state != ElevatorState.HOMING) {
-      elevator.setPositionGainSlot(state == ElevatorState.STOW ? GainSlot.ONE : GainSlot.ZERO);
-      elevator.setPositionGoal(V2_RedundancyElevatorConstants.ELEVATOR_POSITIONS.get(state));
+    if (elevatorState != ElevatorState.ZERO) {
+      elevator.setPositionGainSlot(
+          elevatorState == ElevatorState.STOW ? GainSlot.ONE : GainSlot.ZERO);
+      elevator.setPositionGoal(V2_RedundancyElevatorConstants.ELEVATOR_STATES.get(elevatorState));
     }
     elevator.periodic();
-    Logger.recordOutput(getName() + "/State", state);
+    appliedState = elevatorState;
+
+    Logger.recordOutput("Elevator/State", elevatorState.toString());
   }
 
-  public Command goTo(ElevatorState target) {
-    if (target == ElevatorState.HOMING) {
-      throw new IllegalArgumentException("Use home() to home the elevator");
+  public Command setElevatorState(ElevatorState state) {
+    if (state == ElevatorState.ZERO) {
+      throw new IllegalArgumentException("Use zeroElevator() to home the elevator");
     }
-    return this.run(
+    return Command.noRequirements(
             coroutine -> {
-              state = target;
-              coroutine.yield();
-              coroutine.waitUntil(elevator::atPositionGoal);
+              elevatorState = state;
             })
-        .named("Elevator: Go To " + target);
+        .named("Elevator: Set State To " + state);
   }
 
   public boolean atGoal() {
-    return elevator.atPositionGoal();
+    return elevatorState == appliedState && elevator.atPositionGoal();
   }
 
-  public Distance getPosition() {
+  public Command waitUntilAtGoal() {
+    return Command.waitUntil(this::atGoal).named("Elevator: Wait Until At Goal");
+  }
+
+  public Distance getElevatorPosition() {
     return Meters.of(elevator.getPosition().in(Meters));
   }
 
-  public Command home() {
-    return this.run(
+  public Command zeroElevator() {
+    return Command.noRequirements(
             coroutine -> {
-              coroutine.await(goTo(ElevatorState.STOW));
-              state = ElevatorState.HOMING;
+              elevatorState = ElevatorState.STOW;
+              coroutine.waitUntil(this::atGoal);
+              elevatorState = ElevatorState.ZERO;
               coroutine.await(elevator.home());
-              state = ElevatorState.STOW;
+              elevatorState = ElevatorState.STOW;
             })
-        .whenCanceled(() -> state = ElevatorState.STOW)
-        .named("Elevator: Home");
+        .whenCanceled(() -> elevatorState = ElevatorState.STOW)
+        .named("Elevator: Home To STOW Hard Stop");
   }
 }

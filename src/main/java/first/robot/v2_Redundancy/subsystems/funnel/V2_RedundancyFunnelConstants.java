@@ -40,9 +40,9 @@ public class V2_RedundancyFunnelConstants {
   public static final ArmConstants CLAP_DADDY_CONSTANTS;
   public static final GenericRollerConstants ROLLER_CONSTANTS;
 
-public static final AbsoluteEncoderConfig CLAP_DADDY_ENCODER;
+  public static final AbsoluteEncoderConfig CLAP_DADDY_ENCODER;
 
-  public static final Map<ClapDaddyState, Setpoint<AngleUnit>> CLAP_DADDY_ANGLES;
+  public static final Map<ClapDaddyState, Setpoint<AngleUnit>> CLAP_DADDY_STATES;
   public static final Map<FunnelRollerState, Setpoint<VoltageUnit>> ROLLER_STATES;
 
   static {
@@ -125,14 +125,14 @@ public static final AbsoluteEncoderConfig CLAP_DADDY_ENCODER;
             .build();
 
     CLAP_DADDY_ENCODER =
-    AbsoluteEncoderConfig.builder()
-        .withCanId(40)
-        .withBus(CANBusId.port(CANPort.CAN_S0))
-        .withDirection(SensorDirection.CLOCKWISE_POSITIVE)
-        .withMagnetOffset(Degrees.of(90))
-        .build();
+        AbsoluteEncoderConfig.builder()
+            .withCanId(40)
+            .withBus(CANBusId.port(CANPort.CAN_S0))
+            .withDirection(SensorDirection.CLOCKWISE_POSITIVE)
+            .withMagnetOffset(Degrees.of(90))
+            .build();
 
-    CLAP_DADDY_ANGLES =
+    CLAP_DADDY_STATES =
         Map.of(
             ClapDaddyState.OPENED, angle(Degrees.of(60)),
             ClapDaddyState.CLOSED, angle(Degrees.of(93)),
@@ -142,7 +142,7 @@ public static final AbsoluteEncoderConfig CLAP_DADDY_ENCODER;
         Map.of(
             FunnelRollerState.STOP, voltage(Volts.of(0.0)),
             FunnelRollerState.INTAKE, voltage(Volts.of(12.0)),
-            FunnelRollerState.OUTTAKE, voltage(Volts.of(-12.0)));
+            FunnelRollerState.EXTAKE, voltage(Volts.of(-12.0)));
   }
 
   private static Setpoint<AngleUnit> angle(Angle angle) {
@@ -164,6 +164,6 @@ public static final AbsoluteEncoderConfig CLAP_DADDY_ENCODER;
   public enum FunnelRollerState {
     STOP,
     INTAKE,
-    OUTTAKE
+    EXTAKE
   }
 }
