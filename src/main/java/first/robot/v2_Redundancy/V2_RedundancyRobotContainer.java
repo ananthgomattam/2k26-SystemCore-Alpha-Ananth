@@ -25,6 +25,11 @@ import edu.wpi.team190.gompeilib.robot.subsystems.drive.swerve.phoenix.SwerveMod
 import first.robot.Constants;
 import first.robot.RobotConfig;
 import first.robot.util.AllianceFlipUtil;
+import first.robot.v2_Redundancy.subsystems.climber.V2_RedundancyClimber;
+import first.robot.v2_Redundancy.subsystems.climber.V2_RedundancyClimberConstants;
+import first.robot.v2_Redundancy.subsystems.climber.V2_RedundancyClimberSwitchesIO;
+import first.robot.v2_Redundancy.subsystems.climber.V2_RedundancyClimberSwitchesIODigital;
+import first.robot.v2_Redundancy.subsystems.climber.V2_RedundancyClimberSwitchesIOSim;
 import first.robot.v2_Redundancy.subsystems.elevator.V2_RedundancyElevator;
 import first.robot.v2_Redundancy.subsystems.elevator.V2_RedundancyElevatorConstants;
 import first.robot.v2_Redundancy.subsystems.funnel.V2_RedundancyCoralSensorIO;
@@ -36,7 +41,7 @@ import first.robot.v2_Redundancy.subsystems.intake.V2_RedundancyIntake;
 import first.robot.v2_Redundancy.subsystems.intake.V2_RedundancyIntakeConstants;
 import first.robot.v2_Redundancy.subsystems.manipulator.V2_RedundancyManipulator;
 import first.robot.v2_Redundancy.subsystems.manipulator.V2_RedundancyManipulatorConstants;
-import first.robot.v2_Redundancy.subsystems.manipulator.V2_RedundancyManipulatorConstants.ManipulatorArmState;
+import org.wpilib.command3.Command;
 import org.wpilib.command3.button.CommandNiDsXboxController;
 import org.wpilib.math.geometry.Rotation2d;
 
@@ -47,6 +52,8 @@ public class V2_RedundancyRobotContainer implements RobotContainer {
   private V2_RedundancyFunnel funnel;
   private V2_RedundancyIntake intake;
   private V2_RedundancyManipulator manipulator;
+  private V2_RedundancyClimber climber;
+  private V2_RedundancyClimberSwitchesIOSim climberSwitchesSim;
 
   private final CommandNiDsXboxController driver = new CommandNiDsXboxController(0);
 
@@ -83,6 +90,9 @@ public class V2_RedundancyRobotContainer implements RobotContainer {
           intake = new V2_RedundancyIntake(MotorIOTalonFX.FACTORY, MotorIOTalonFX.FACTORY);
           manipulator =
               new V2_RedundancyManipulator(MotorIOTalonFX.FACTORY, MotorIOTalonFX.FACTORY);
+          climber =
+              new V2_RedundancyClimber(
+                  MotorIOTalonFX.FACTORY, new V2_RedundancyClimberSwitchesIODigital());
           break;
         case V2_Redundancy_SIM:
           MechanismSim clapDaddySim =
@@ -134,6 +144,13 @@ public class V2_RedundancyRobotContainer implements RobotContainer {
                   MotorIOSim.factory(
                       GenericRoller.simMechanism(
                           V2_RedundancyManipulatorConstants.ROLLER_CONSTANTS)));
+
+          climberSwitchesSim = new V2_RedundancyClimberSwitchesIOSim();
+          climber =
+              new V2_RedundancyClimber(
+                  MotorIOSim.factory(
+                      GenericRoller.simMechanism(V2_RedundancyClimberConstants.CLIMBER_CONSTANTS)),
+                  climberSwitchesSim);
           break;
         default:
           break;
@@ -170,6 +187,11 @@ public class V2_RedundancyRobotContainer implements RobotContainer {
       manipulator = new V2_RedundancyManipulator(MotorIO.REPLAY_FACTORY, MotorIO.REPLAY_FACTORY);
     }
 
+    if (climber == null) {
+      climber =
+          new V2_RedundancyClimber(MotorIO.REPLAY_FACTORY, new V2_RedundancyClimberSwitchesIO() {});
+    }
+
     configureButtonBindings();
   }
 
@@ -184,10 +206,18 @@ public class V2_RedundancyRobotContainer implements RobotContainer {
             .withDriverPerspective(() -> AllianceFlipUtil.apply(Rotation2d.ZERO))
             .named("Drive: Joystick Drive"));
 
-    driver.a().onTrue(manipulator.setArmState(ManipulatorArmState.STOW_UP));
-    driver.b().onTrue(manipulator.setArmState(ManipulatorArmState.STOW_DOWN));
-    driver.x().onTrue(manipulator.setHasAlgae(true));
-    driver.y().onTrue(manipulator.zeroArm());
+    driver.a().onTrue(climber.deploy());
+    driver.b().onTrue(climber.climb());
+    driver
+        .x()
+        .onTrue(
+            Command.noRequirements(c -> climberSwitchesSim.setTouchingCage(true))
+                .named("Sim: Touch Cage"));
+    driver
+        .y()
+        .onTrue(
+            Command.noRequirements(c -> climberSwitchesSim.setTouchingCage(false))
+                .named("Sim: Leave Cage"));
   }
 
   @Override
