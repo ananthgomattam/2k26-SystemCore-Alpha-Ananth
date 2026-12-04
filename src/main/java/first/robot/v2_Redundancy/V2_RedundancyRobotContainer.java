@@ -1,14 +1,22 @@
 package first.robot.v2_Redundancy;
 
+import static org.wpilib.units.Units.Degrees;
+
+import edu.wpi.team190.gompeilib.io.encoder.interfaces.AbsoluteEncoderIO;
+import edu.wpi.team190.gompeilib.io.encoder.phoenix.AbsoluteEncoderIOCANcoder;
+import edu.wpi.team190.gompeilib.io.encoder.phoenix.AbsoluteEncoderIOCANcoderSim;
 import edu.wpi.team190.gompeilib.io.gyro.interfaces.GyroIO;
 import edu.wpi.team190.gompeilib.io.gyro.phoenix.GyroIOPigeon2;
 import edu.wpi.team190.gompeilib.io.motor.interfaces.MotorIO;
 import edu.wpi.team190.gompeilib.io.motor.phoenix.MotorIOTalonFX;
 import edu.wpi.team190.gompeilib.io.motor.sim.MotorIOSim;
 import edu.wpi.team190.gompeilib.io.phoenix.PhoenixOdometryThread;
+import edu.wpi.team190.gompeilib.io.physics.MechanismSim;
 import edu.wpi.team190.gompeilib.robot.RobotContainer;
 import edu.wpi.team190.gompeilib.robot.RobotMode;
+import edu.wpi.team190.gompeilib.robot.mechanisms.arm.Arm;
 import edu.wpi.team190.gompeilib.robot.mechanisms.extension.Extension;
+import edu.wpi.team190.gompeilib.robot.mechanisms.roller.GenericRoller;
 import edu.wpi.team190.gompeilib.robot.subsystems.drive.swerve.SwerveDrive;
 import edu.wpi.team190.gompeilib.robot.subsystems.drive.swerve.SwerveModuleHardware;
 import edu.wpi.team190.gompeilib.robot.subsystems.drive.swerve.commands.DriveSticks;
@@ -19,7 +27,13 @@ import first.robot.RobotConfig;
 import first.robot.util.AllianceFlipUtil;
 import first.robot.v2_Redundancy.subsystems.elevator.V2_RedundancyElevator;
 import first.robot.v2_Redundancy.subsystems.elevator.V2_RedundancyElevatorConstants;
-import first.robot.v2_Redundancy.subsystems.elevator.V2_RedundancyElevatorConstants.ElevatorState;
+import first.robot.v2_Redundancy.subsystems.funnel.V2_RedundancyCoralSensorIO;
+import first.robot.v2_Redundancy.subsystems.funnel.V2_RedundancyCoralSensorIODigital;
+import first.robot.v2_Redundancy.subsystems.funnel.V2_RedundancyCoralSensorIOSim;
+import first.robot.v2_Redundancy.subsystems.funnel.V2_RedundancyFunnel;
+import first.robot.v2_Redundancy.subsystems.funnel.V2_RedundancyFunnelConstants;
+import first.robot.v2_Redundancy.subsystems.funnel.V2_RedundancyFunnelConstants.ClapDaddyState;
+import first.robot.v2_Redundancy.subsystems.funnel.V2_RedundancyFunnelConstants.FunnelRollerState;
 import org.wpilib.command3.button.CommandNiDsXboxController;
 import org.wpilib.math.geometry.Rotation2d;
 
@@ -27,6 +41,8 @@ public class V2_RedundancyRobotContainer implements RobotContainer {
 
   private SwerveDrive drive;
   private V2_RedundancyElevator elevator;
+  private V2_RedundancyFunnel funnel;
+
   private final CommandNiDsXboxController driver = new CommandNiDsXboxController(0);
 
   public V2_RedundancyRobotContainer() {
@@ -53,8 +69,16 @@ public class V2_RedundancyRobotContainer implements RobotContainer {
                   V2_RedundancyRobotState::getGlobalPose,
                   V2_RedundancyRobotState::resetPose);
           elevator = new V2_RedundancyElevator(MotorIOTalonFX.FACTORY);
+          funnel =
+              new V2_RedundancyFunnel(
+                  MotorIOTalonFX.FACTORY,
+                  new AbsoluteEncoderIOCANcoder(V2_RedundancyFunnelConstants.CLAP_DADDY_ENCODER),
+                  new V2_RedundancyCoralSensorIODigital(),
+                  MotorIOTalonFX.FACTORY);
           break;
         case V2_Redundancy_SIM:
+          MechanismSim clapDaddySim =
+              Arm.simMechanism(V2_RedundancyFunnelConstants.CLAP_DADDY_CONSTANTS);
           drive =
               new SwerveDrive(
                   V2_RedundancyConstants.DRIVE_CONSTANTS,
@@ -77,6 +101,18 @@ public class V2_RedundancyRobotContainer implements RobotContainer {
               new V2_RedundancyElevator(
                   MotorIOSim.factory(
                       Extension.simMechanism(V2_RedundancyElevatorConstants.ELEVATOR_CONSTANTS)));
+          funnel =
+              new V2_RedundancyFunnel(
+                  MotorIOSim.factory(clapDaddySim),
+                  new AbsoluteEncoderIOCANcoderSim(
+                      V2_RedundancyFunnelConstants.CLAP_DADDY_ENCODER.toBuilder()
+                          .withMagnetOffset(Degrees.of(0))
+                          .build(),
+                      clapDaddySim,
+                      1.0),
+                  new V2_RedundancyCoralSensorIOSim(),
+                  MotorIOSim.factory(
+                      GenericRoller.simMechanism(V2_RedundancyFunnelConstants.ROLLER_CONSTANTS)));
           break;
         default:
           break;
@@ -98,6 +134,14 @@ public class V2_RedundancyRobotContainer implements RobotContainer {
     if (elevator == null) {
       elevator = new V2_RedundancyElevator(MotorIO.REPLAY_FACTORY);
     }
+    if (funnel == null) {
+      funnel =
+          new V2_RedundancyFunnel(
+              MotorIO.REPLAY_FACTORY,
+              new AbsoluteEncoderIO() {},
+              new V2_RedundancyCoralSensorIO() {},
+              MotorIO.REPLAY_FACTORY);
+    }
 
     configureButtonBindings();
   }
@@ -113,10 +157,11 @@ public class V2_RedundancyRobotContainer implements RobotContainer {
             .withDriverPerspective(() -> AllianceFlipUtil.apply(Rotation2d.ZERO))
             .named("Drive: Joystick Drive"));
 
-    driver.a().onTrue(elevator.setElevatorState(ElevatorState.L4));
-    driver.b().onTrue(elevator.setElevatorState(ElevatorState.STOW));
-    driver.x().onTrue(elevator.setElevatorState(ElevatorState.L2));
-    driver.y().onTrue(elevator.zeroElevator());
+    driver.a().onTrue(funnel.setClapDaddyState(ClapDaddyState.OPENED));
+    driver.b().onTrue(funnel.setClapDaddyState(ClapDaddyState.CLOSED));
+
+    driver.x().onTrue(funnel.setRollerState(FunnelRollerState.INTAKE));
+    driver.y().onTrue(funnel.setRollerState(FunnelRollerState.STOP));
   }
 
   @Override
