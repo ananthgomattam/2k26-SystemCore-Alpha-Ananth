@@ -70,7 +70,10 @@ public class V2_RedundancyElevator implements Mechanism {
     return Command.noRequirements(
             coroutine -> {
               elevatorState = ElevatorState.STOW;
-              coroutine.waitUntil(this::atGoal);
+              coroutine.waitUntil(() -> elevatorState != ElevatorState.STOW || atGoal());
+              if (elevatorState != ElevatorState.STOW) {
+                return;
+              }
               elevatorState = ElevatorState.ZERO;
               coroutine.await(elevator.home());
               elevatorState = ElevatorState.STOW;

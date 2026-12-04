@@ -77,7 +77,11 @@ public class V2_RedundancyIntake implements Mechanism {
     return Command.noRequirements(
             coroutine -> {
               extensionState = IntakeExtensionState.STOW;
-              coroutine.waitUntil(this::extensionAtGoal);
+              coroutine.waitUntil(
+                  () -> extensionState != IntakeExtensionState.STOW || extensionAtGoal());
+              if (extensionState != IntakeExtensionState.STOW) {
+                return;
+              }
               extensionState = IntakeExtensionState.ZERO;
               coroutine.await(extension.home());
               extensionState = IntakeExtensionState.STOW;
