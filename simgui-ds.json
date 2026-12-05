@@ -1,0 +1,66 @@
+{
+  "keyboardJoysticks": [{
+    "axisConfig": [{
+      "decKey": 546,
+      "incKey": 549
+    }, {
+      "decKey": 568,
+      "incKey": 564
+    }, {
+      "decKey": 584,
+      "incKey": 585
+    }, {
+      "decKey": 586,
+      "incKey": 587
+    }, {
+      "decKey": 555,
+      "incKey": 557
+    }, {
+      "decKey": 588,
+      "incKey": 589
+    }],
+    "axisCount": 6,
+    "buttonCount": 6,
+    "buttonKeys": [566, 554, 560, 561, 562, 550],
+    "povConfig": [{
+      "keyDown": 516,
+      "keyDownLeft": 592,
+      "keyDownRight": 593,
+      "keyLeft": 513,
+      "keyRight": 514,
+      "keyUp": 528,
+      "keyUpLeft": 590,
+      "keyUpRight": 591
+    }],
+    "povCount": 1
+  }, {
+    "axisConfig": [{
+      "decKey": 555,
+      "incKey": 557
+    }, {
+      "decKey": 554,
+      "incKey": 556
+    }],
+    "axisCount": 2,
+    "buttonCount": 4,
+    "buttonKeys": [558, 597, 599, 600],
+    "povCount": 0
+  }, {
+    "axisConfig": [{
+      "decKey": 513,
+      "incKey": 514
+    }, {
+      "decKey": 515,
+      "incKey": 516
+    }],
+    "axisCount": 2,
+    "buttonCount": 6,
+    "buttonKeys": [521, 519, 517, 522, 520, 518],
+    "povCount": 0
+  }, {
+    "axisCount": 0,
+    "buttonCount": 0,
+    "povCount": 0
+  }],
+  "robotJoysticks": [{"guid": "Keyboard0"}]
+}

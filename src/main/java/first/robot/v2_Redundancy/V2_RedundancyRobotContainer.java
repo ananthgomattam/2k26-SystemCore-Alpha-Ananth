@@ -25,6 +25,7 @@ import edu.wpi.team190.gompeilib.robot.subsystems.drive.swerve.phoenix.SwerveMod
 import first.robot.Constants;
 import first.robot.RobotConfig;
 import first.robot.util.AllianceFlipUtil;
+import first.robot.v2_Redundancy.V2_RedundancyRobotState.ReefPost;
 import first.robot.v2_Redundancy.subsystems.climber.V2_RedundancyClimber;
 import first.robot.v2_Redundancy.subsystems.climber.V2_RedundancyClimberConstants;
 import first.robot.v2_Redundancy.subsystems.climber.V2_RedundancyClimberSwitchesIO;
@@ -32,6 +33,7 @@ import first.robot.v2_Redundancy.subsystems.climber.V2_RedundancyClimberSwitches
 import first.robot.v2_Redundancy.subsystems.climber.V2_RedundancyClimberSwitchesIOSim;
 import first.robot.v2_Redundancy.subsystems.elevator.V2_RedundancyElevator;
 import first.robot.v2_Redundancy.subsystems.elevator.V2_RedundancyElevatorConstants;
+import first.robot.v2_Redundancy.subsystems.elevator.V2_RedundancyElevatorConstants.ElevatorState;
 import first.robot.v2_Redundancy.subsystems.funnel.V2_RedundancyCoralSensorIO;
 import first.robot.v2_Redundancy.subsystems.funnel.V2_RedundancyCoralSensorIODigital;
 import first.robot.v2_Redundancy.subsystems.funnel.V2_RedundancyCoralSensorIOSim;
@@ -41,7 +43,8 @@ import first.robot.v2_Redundancy.subsystems.intake.V2_RedundancyIntake;
 import first.robot.v2_Redundancy.subsystems.intake.V2_RedundancyIntakeConstants;
 import first.robot.v2_Redundancy.subsystems.manipulator.V2_RedundancyManipulator;
 import first.robot.v2_Redundancy.subsystems.manipulator.V2_RedundancyManipulatorConstants;
-import org.wpilib.command3.Command;
+import first.robot.v2_Redundancy.subsystems.manipulator.V2_RedundancyManipulatorConstants.ManipulatorArmState;
+import org.littletonrobotics.junction.Logger;
 import org.wpilib.command3.button.CommandNiDsXboxController;
 import org.wpilib.math.geometry.Rotation2d;
 
@@ -206,22 +209,27 @@ public class V2_RedundancyRobotContainer implements RobotContainer {
             .withDriverPerspective(() -> AllianceFlipUtil.apply(Rotation2d.ZERO))
             .named("Drive: Joystick Drive"));
 
-    driver.a().onTrue(climber.deploy());
-    driver.b().onTrue(climber.climb());
-    driver
-        .x()
-        .onTrue(
-            Command.noRequirements(c -> climberSwitchesSim.setTouchingCage(true))
-                .named("Sim: Touch Cage"));
-    driver
-        .y()
-        .onTrue(
-            Command.noRequirements(c -> climberSwitchesSim.setTouchingCage(false))
-                .named("Sim: Leave Cage"));
+    driver.leftBumper().onTrue(V2_RedundancyRobotState.setReefPost(ReefPost.LEFT));
+    driver.rightBumper().onTrue(V2_RedundancyRobotState.setReefPost(ReefPost.RIGHT));
+    driver.a().onTrue(elevator.setElevatorState(ElevatorState.L1));
+    driver.b().onTrue(elevator.setElevatorState(ElevatorState.L2));
+    driver.x().onTrue(elevator.setElevatorState(ElevatorState.L3));
+    driver.y().onTrue(elevator.setElevatorState(ElevatorState.L4));
+
+    driver.getHID().povUp().onTrue(funnel.toggleClapDaddy());
+    driver.getHID().povLeft().onTrue(manipulator.setArmState(ManipulatorArmState.STOW_UP));
+    driver.getHID().povDown().onTrue(manipulator.setArmState(ManipulatorArmState.STOW_DOWN));
   }
 
   @Override
   public void robotPeriodic() {
     V2_RedundancyRobotState.periodic(drive.getRawGyroRotation(), drive.getModulePositions());
+    Logger.recordOutput(
+        "Mechanism3D",
+        V2_RedundancyMechanism3D.getPoses(
+            elevator.getElevatorPosition(),
+            funnel.getClapDaddyAngle(),
+            manipulator.getArmAngle(),
+            intake.getExtensionPosition()));
   }
 }

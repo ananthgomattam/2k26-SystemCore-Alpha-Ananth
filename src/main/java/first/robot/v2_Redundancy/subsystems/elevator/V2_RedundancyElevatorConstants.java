@@ -110,8 +110,8 @@ public class V2_RedundancyElevatorConstants {
                 LinearConstraints.builder()
                     .withPrefix("Elevator/Constraints")
                     .withGoalTolerance(Meters.of(0.02))
-                    .withMaxAcceleration(MetersPerSecondPerSecond.of(1))
-                    .withMaxVelocity(MetersPerSecond.of(1))
+                    .withMaxAcceleration(MetersPerSecondPerSecond.of(10))
+                    .withMaxVelocity(MetersPerSecond.of(3.5))
                     .build())
             .withCharacterization(
                 CharacterizationConfig.voltage()

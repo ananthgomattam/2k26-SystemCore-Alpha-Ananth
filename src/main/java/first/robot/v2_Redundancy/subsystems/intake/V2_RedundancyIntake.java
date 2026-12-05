@@ -1,5 +1,7 @@
 package first.robot.v2_Redundancy.subsystems.intake;
 
+import static org.wpilib.units.Units.Meters;
+
 import edu.wpi.team190.gompeilib.io.motor.interfaces.MotorIOFactory;
 import edu.wpi.team190.gompeilib.robot.mechanisms.extension.HomingExtension;
 import edu.wpi.team190.gompeilib.robot.mechanisms.roller.GenericRoller;
@@ -10,6 +12,7 @@ import org.littletonrobotics.junction.Logger;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.Scheduler;
+import org.wpilib.units.measure.Distance;
 
 public class V2_RedundancyIntake implements Mechanism {
 
@@ -63,6 +66,10 @@ public class V2_RedundancyIntake implements Mechanism {
   public Command setRollerState(IntakeRollerState state) {
     return Command.noRequirements(coroutine -> rollerState = state)
         .named("Intake Roller: Set State To " + state);
+  }
+
+  public Distance getExtensionPosition() {
+    return Meters.of(extension.getPosition().in(Meters));
   }
 
   public boolean extensionAtGoal() {

@@ -1,5 +1,7 @@
 package first.robot.v2_Redundancy.subsystems.manipulator;
 
+import static org.wpilib.units.Units.Radians;
+
 import edu.wpi.team190.gompeilib.io.motor.config.GainSlot;
 import edu.wpi.team190.gompeilib.io.motor.interfaces.MotorIOFactory;
 import edu.wpi.team190.gompeilib.robot.mechanisms.arm.HomingArm;
@@ -11,6 +13,7 @@ import org.littletonrobotics.junction.Logger;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.Scheduler;
+import org.wpilib.units.measure.Angle;
 
 public class V2_RedundancyManipulator implements Mechanism {
 
@@ -77,6 +80,10 @@ public class V2_RedundancyManipulator implements Mechanism {
   public Command setHasAlgae(boolean value) {
     return Command.noRequirements(coroutine -> hasAlgae = value)
         .named("Manipulator: Set Has Algae To " + value);
+  }
+
+  public Angle getArmAngle() {
+    return Radians.of(arm.getPosition().in(Radians));
   }
 
   public boolean armAtGoal() {

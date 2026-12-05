@@ -1,5 +1,7 @@
 package first.robot.v2_Redundancy.subsystems.funnel;
 
+import static org.wpilib.units.Units.Radians;
+
 import edu.wpi.team190.gompeilib.io.encoder.interfaces.AbsoluteEncoderIO;
 import edu.wpi.team190.gompeilib.io.motor.interfaces.MotorIOFactory;
 import edu.wpi.team190.gompeilib.robot.mechanisms.arm.AbsoluteEncoderArm;
@@ -11,6 +13,7 @@ import org.littletonrobotics.junction.Logger;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.Scheduler;
+import org.wpilib.units.measure.Angle;
 
 public class V2_RedundancyFunnel implements Mechanism {
 
@@ -64,6 +67,10 @@ public class V2_RedundancyFunnel implements Mechanism {
     funnelRoller.periodic();
   }
 
+  public Angle getClapDaddyAngle() {
+    return Radians.of(clapDaddy.getPosition().in(Radians));
+  }
+
   public boolean hasCoral() {
     return sensorInputs.hasCoral;
   }
@@ -75,6 +82,16 @@ public class V2_RedundancyFunnel implements Mechanism {
   public Command setClapDaddyState(ClapDaddyState state) {
     return Command.noRequirements(coroutine -> clapDaddyState = state)
         .named("Clap Daddy: Set State To " + state);
+  }
+
+  public Command toggleClapDaddy() {
+    return Command.noRequirements(
+            coroutine ->
+                clapDaddyState =
+                    clapDaddyState == ClapDaddyState.CLOSED
+                        ? ClapDaddyState.OPENED
+                        : ClapDaddyState.CLOSED)
+        .named("Clap Daddy: Toggle");
   }
 
   public Command setRollerState(FunnelRollerState state) {
